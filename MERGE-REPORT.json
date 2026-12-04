@@ -1,0 +1,41 @@
+{
+  "version": "1.2.1",
+  "versionCode": 12,
+  "base": "Mizaj Sakina v1.1.0 project",
+  "features": {
+    "names_count": 99,
+    "names_with_ayah_and_reference": 99,
+    "names_related_ayahs_added": 56,
+    "hadith_count": 93,
+    "hadith_detail_screen": true,
+    "mood_hadith_cards_open_dedicated_explanation": true,
+    "quran_verse_count": 189,
+    "quran_expanded_explanations": 96,
+    "new_mood_verse_explanations_added": 6,
+    "human_development_topics": 44,
+    "human_development_deep_sections": 44,
+    "adhkar_visual_templates": 10,
+    "adhkar_template_rotation": "index modulo 10",
+    "adhkar_theming": "inherits active app theme variables",
+    "adhkar_full_card_tap_and_auto_advance": true,
+    "names_direct_ayah_labels": 43,
+    "names_meaning_ayah_labels": 56,
+    "names_with_meaning_and_verse": 99,
+    "names_exact_verse_mentions": 43,
+    "names_related_meaning_verses": 56,
+    "names_visual_palette_variations": 20,
+    "mood_hadith_explanations_extended": true,
+    "incorrect_unverified_hadith_phrase_removed": true,
+    "names_detail_page_with_verse_and_reference": true,
+    "human_development_minimum_deep_dive_chars": 480,
+    "names_cards_reference_style": "four distinct ornate layouts; five palettes; larger Arabic display type"
+  },
+  "source_handling": {
+    "original_tafsir_preserved": true,
+    "new_tafsir_supplements_labelled_educational": true,
+    "related_name_verses_labelled_as_related_not_direct": true,
+    "original_name_list_unchanged_count": 99,
+    "hadith_editorial_join": "by exact hadith id where matching record exists",
+    "unverified_name_verses_not_invented": true
+  }
+}

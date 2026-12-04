@@ -24,12 +24,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+        uses: android-actions/setup-android@v3
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -45,12 +40,13 @@ jobs:
           test -f app/src/main/assets/index.html
           test -f app/src/main/java/com/mizaj/sakina/MainActivity.kt
           test -f app/src/main/java/com/mizaj/sakina/ReminderScheduler.kt
+          test -f app/src/main/java/com/mizaj/sakina/AdvancedReminders.kt
           test -f app/src/main/java/com/mizaj/sakina/DailyReminderWorker.kt
           test -f app/src/main/java/com/mizaj/sakina/NotificationHelper.kt
           test -f app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon clean assembleDebug --stacktrace
+        run: gradle --no-daemon clean assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

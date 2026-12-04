@@ -1,0 +1,50 @@
+{
+  "release": "1.3.3",
+  "readings_count": 96,
+  "morning_adhkar_count": 21,
+  "evening_adhkar_count": 21,
+  "other_adhkar_count": 54,
+  "unique_reading_ids": 96,
+  "fixed_repeat_counts_preserved": true,
+  "unfixed_repeat_counts_open": 20,
+  "weak_or_disputed_reports_labelled": true,
+  "separate_surah_cards_preserved": true,
+  "adhkar_card_template_matches_names_page": true,
+  "adhkar_card_styles": [
+    "الختم الملكي",
+    "بطاقات الورد",
+    "دفتر المعاني",
+    "شريط اللؤلؤ"
+  ],
+  "adhkar_palette_choices": [
+    "تنويع تلقائي",
+    "زمردي وذهبي",
+    "ليلكي ملكي",
+    "وردي مخملي",
+    "أزرق ياقوتي",
+    "عاجي ولؤلؤي"
+  ],
+  "adhkar_counter_responds_to_tap_anywhere": true,
+  "adhkar_auto_advance_speed_control": {
+    "min": 1,
+    "max": 10,
+    "default": 4,
+    "persisted": true
+  },
+  "names_continuous_auto_scroll_speed_control": {
+    "min": 1,
+    "max": 10,
+    "default": 4,
+    "persisted": true,
+    "previous_rate": "1px per 32ms",
+    "new_interval_ms": 16
+  },
+  "names_manual_pause_available": true,
+  "names_scroll_speed_control_does_not_pause_when_slider_touched": true,
+  "index_mirrored_to_android_asset": true,
+  "android_version_code": 15,
+  "android_version_name": "1.3.3",
+  "web_script_syntax_check": "passed with node --check",
+  "apk_built_in_this_environment": false,
+  "apk_build_workflow": "GitHub Actions workflow uses Gradle 8.9 and can build app-debug.apk"
+}
