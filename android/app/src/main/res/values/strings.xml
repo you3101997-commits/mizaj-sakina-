@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">المسبحة الذكية</string>
+    <string name="title_activity_main">المسبحة الذكية</string>
+    <string name="package_name">com.smarttasbeeh.app</string>
+    <string name="custom_url_scheme">com.smarttasbeeh.app</string>
+</resources>

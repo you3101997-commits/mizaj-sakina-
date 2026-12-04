@@ -1,8 +1,29 @@
-# Android / Gradle build output
-.gradle/
-**/build/
-local.properties
-*.iml
-.idea/
+# dependencies / build output
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# local env
+.env*.local
+
+# secrets — never commit signing keys
+android/keystore.properties
+android/*.keystore
+android/*.jks
+
+# Gradle / Android build output (android/ sources ARE committed)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.apk
+*.aab
+
+# OS / editors
 .DS_Store
-Thumbs.db
+.vscode/
+.idea/

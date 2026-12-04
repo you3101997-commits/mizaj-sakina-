@@ -1,117 +1,71 @@
-# مِزاج وسكينة — مشروع Android المدمج 1.4.9
+# المسبحة الذكية — Smart Digital Tasbeeh
 
-هذا مشروع Android كامل قابل للتعديل والبناء، مبني على هيكل نسخة المشروع السابقة مع الإبقاء على واجهة التصميم الأصلية. التطبيق يعمل محليًا داخل Android WebView، وملف الواجهة في الجذر مطابق لنسخة أصول Android.
+Offline, Arabic (RTL) electronic tasbeeh with an Android shell (Capacitor) for **real native local notifications**.
 
+```
+src/lib/tasbeeh.ts      counting rules (pure functions) + persistence
+src/lib/reminders.ts    Android notification channels + scheduling (web fallback)
+src/lib/native.ts       haptics + offline chime
+src/components/*        UI (main screen, beads view, settings, dialogs)
+android/                complete Android Studio / Gradle project (package com.smarttasbeeh.app)
+scripts/                build-android.sh · make-sounds.mjs · verify-logic.mjs
+```
 
-## التحديثات في 1.4.9
+## Build the APK
 
-- إعادة إظهار عبارة «أذكر الله بحضور قلبك ولسانك» وبطاقة تحدي المئة ألف، مع وضع بطاقة التحدي في نهاية قسم المسبحة.
-- تنسيق اسم الذكر والرقم في مجموعة واحدة متجاوبة داخل منطقة الخرز، وإزالة تكرار اسم الذكر في العنوان العلوي.
-- إغلاق رسالة الإنجاز باللمس، واختفاؤها تلقائيًا خلال 850 مللي ثانية.
-- إظهار اختصارات أذكار النوم والاستيقاظ وما بعد الصلاة في مكتبة الأذكار، مع الإبقاء على بقية التصنيفات والبحث.
-- مزامنة مرحلة الشهيق والزفير مع مدة الحركة (الافتراضي 4 ثوانٍ للشهيق و6 للزفير) باستخدام ساعة رتيبة قدر الإمكان، وإصلاح التبديل اليدوي والإيقاف والاستئناف وعدّ الذكر المختار، بما في ذلك استمرار المرحلة الصحيحة بعد الاستئناف.
-- مزامنة نسخة HTML مع أصول Android وضمّ بيانات الأذكار الـ99 إلى ملف البيانات المنفصل؛ مع توضيح ملاحظة التخريج لعدد تكرار دعاء أبي داود 5045.
+### Option A — GitHub Actions (no local tools needed)
 
-## التحديثات في 1.4.7
+Push the project (files in the repository root, including `.github/workflows/build.yml` and the `android/` folder) to GitHub.
+The workflow runs on every `push` and on *Run workflow* (`workflow_dispatch`), and uploads the APK as the artifact **`smart-tasbeeh-apk`** (open the run → *Artifacts*).
 
-- الرقم الكبير لا يتوقف ولا يصفر عند إكمال اللفة؛ اللفة الحالية واللفات المكتملة محسوبتان رياضيًا من الرقم الكبير والهدف.
-- تمت إضافة هدف 99، وأزرار أهداف سريعة، وثيمات وخلفيات محلية، وخياري الاهتزاز والصوت.
-- الإجمالي العام يستمر عبر جميع الأذكار ويبدأ دورة جديدة فقط عند إكمال 100,000.
-- حفظ إحصاءات منفصلة لكل ذكر مع الحفاظ على جلسة الذكر الحالية كما يحدد المستخدم.
+| piece | version |
+|---|---|
+| Node.js | 22 |
+| JDK (Temurin) | 21 — required by Capacitor 7 |
+| Gradle | 8.11.1 — installed by the workflow (`gradle/actions/setup-gradle`), no `gradlew` / wrapper jar needed |
+| Android Gradle Plugin | 8.7.2 (compileSdk / targetSdk 35, minSdk 23) |
 
-## التحديثات في 1.4.5
+Steps performed: `npm ci` → logic tests → apply Android permissions/Gradle memory (`scripts/apply-android-config.mjs`) → Next.js static export + notification sounds + `cap sync` (`scripts/build-android.sh`) → `gradle assembleDebug` → verify signature/manifest → upload.
+The debug APK is signed with the Android debug key, so it installs directly on any phone (allow "install unknown apps").
 
-- إعادة تطوير المسبحة الإلكترونية الذكية بأربعة عشر شكلًا واثنتي عشرة لوحة لون.
-- تحريك مسار الخيط والخرز والشرّابة، مع إبراز الخرزة الحالية عند كل ضغطة.
-- فصل عدّاد الذكر الحالي عن تحدّي 100 ألف، وحفظ تقدّم التحدي بين الأذكار والجولات.
+Optional signed **release** APK: add the repository secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 tasbeeh-release.keystore`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` — the workflow then also uploads `smart-tasbeeh-release.apk`.
 
-## التحديثات في 1.4.1
+### Option B — locally
 
-- **زر الرجوع في الأحاديث والآيات:** لم تعد قائمة المكتبة تُزال عند فتح التفاصيل؛ تبقى القائمة في مكانها خلف طبقة التفاصيل، وعند الرجوع تختفي الطبقة فقط. هذا يلغي الحاجة إلى إعادة حساب موضع التمرير.
-- **المسبحة:** تصميم حلقة خرز دائرية كاملة من 33 حبّة مع حركة دوران هادئة وشرّابة، وأربعة أشكال كاملة بمواد وألوان اللؤلؤ والزمرد والوردي والأسود الملكي. وضعت عبارة «اذكر الله بحضور قلبك ولسانك» فوق اختيار الأشكال.
-- **عداد المسبحة:** يظهر عدد الذكر المختار داخل الدائرة وأسفلها، ويُصفّر عند تغيير الذكر فقط. إجمالي تحدي 100 ألف مستقل ومحفوظ، ويظل متراكمًا عند تغيير الذكر أو تصفير عداده. أزيل هدف 100 ذكر، مع تنظيف القيمة القديمة إن كانت محفوظة على الجهاز.
-- **أسماء الله الحسنى:** حُذفت أرقام السرعة، وأصبح الخيار «متوسطة» (اسم كل 2.3 ثانية) أو «سريعة جدًا» (اسم كل ثانية)، مع انتقال تلقائي من بطاقة إلى التالية.
+> The sandbox this project was generated in has no JDK / Android SDK, so the APK itself could not be compiled there.
+> On your machine you need **JDK 21** and the **Android SDK** (`ANDROID_HOME`, platform 35).
 
-## التحديثات في 1.4.0
+```bash
+npm install
+bash scripts/build-android.sh debug      # -> android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-- **المسبحة:** عند تغيير الذكر أو تصفير عداده، يُصفّر عداد الذكر الحالي فقط، بينما يبقى إجمالي تحدّي 100 ألف محفوظًا في تخزين مستقل دائم. أزيل هدف 100 ذكر المنفصل، وتم ترحيل إجمالي العدادات القديمة إلى عداد التحدي عند أول تشغيل.
-- **أسماء الله الحسنى:** خيارات سرعة النزول أصبحت 60 و120 و180 و240 و300 و360 بكسل/ثانية، مع سرعة ابتدائية 180 بكسل/ثانية.
-- **الرجوع من الأحاديث والآيات:** حفظ موضع البطاقة التي فُتحت، وإعادة محاذاتها في نفس موضعها المرئي عند الرجوع، إضافة إلى حفظ موضع التمرير السابق.
+Signed release APK:
 
-## التحديثات في 1.3.7
+```bash
+keytool -genkeypair -v -keystore android/tasbeeh-release.keystore -alias tasbeeh -keyalg RSA -keysize 2048 -validity 10000
+cp android/keystore.properties.example android/keystore.properties   # edit passwords / path
+bash scripts/build-android.sh release    # -> android/app/build/outputs/apk/release/app-release.apk
+```
 
-- إصلاح زر الرجوع ليعود أولًا من تفاصيل الحديث أو الآية أو الاسم أو النافذة إلى نفس القائمة/الموضع، ثم إلى الصفحة التي دخل منها.
-- حفظ سياق الصفحة السابق والثيم والمزاج والآية وموضع التمرير، واستعادته عند الرجوع.
-- حفظ التبويب والبحث والعنصر المفتوح في المكتبة القرآنية والحديثية أثناء التنقل، واستعادة العنصر المحدد عند العودة.
-- حفظ الاسم/النافذة المفتوحة وموضع القائمة، وتذكر بطاقة الثيم المختارة.
+Or open the `android/` folder in Android Studio → *Build → Build APK(s)*.
+`scripts/build-android.sh` exports the Next.js app (`CAP_BUILD=1`, static export to `out/`), regenerates the two notification sounds and runs `npx cap sync android`.
 
-## التحديثات في 1.3.4
+## Counting rules (verified by `node scripts/verify-logic.mjs`)
 
-- الانتقال للذكر التالي تلقائيًا عند اكتمال العدد، افتراضيًا، مع زر إيقاف واضح.
-- تسريع الانتقال بين بطاقات الأذكار ورفع سرعة النزول في صفحة الأسماء؛ القيمة الافتراضية 8/10 مع تحكم من 1 إلى 10.
-- إزالة تكرار صيغة تسبيح ما بعد الصلاة واستبدال البطاقة بدعاء مستقل ثابت في صحيح مسلم عن دوام النعمة والعافية، دون فرض عدد غير وارد.
+| value | behaviour |
+|---|---|
+| `dhikrTotal` | +1 per press; resets only when switching dhikr or after confirming "reset session" |
+| `roundCount` / `roundTarget` | +1 per press; at target → celebration popup, haptic, chime, reset to 0 (default target 10; 10/33/99/100/custom) |
+| `completedRounds` | `floor(dhikrTotal / roundTarget)` |
+| `grandTotal` | +1 per press for any dhikr; never reset by switching, session reset or target change; at exactly 100,000 → congratulation dialog, restarts from 0, cycle saved in history |
 
-## التحديثات في 1.3.3
+## Notifications
 
-- أذكار الصباح والمساء: 21 بطاقة مستقلة لكل ورد، مع الأعداد ومراجع الروايات، وفصل الأذكار اليومية وما بعد الصلاة وأذكار الليل عن وقت الصباح والمساء.
-- تصميم الأذكار مطابق لقوالب أسماء الله الحسنى الأربع ولوحات الألوان الست، مع تحسين وضوح الخط والتباين.
-- تحكم بسرعة النزول التلقائي من 1 إلى 10 في الأسماء والانتقال بين بطاقات الأذكار، مع حفظ القيمة المختارة.
+* Native (installed APK): `@capacitor/local-notifications` — 3 channels (custom chime, soft bell, system sound), morning / evening daily repeats (`on: {hour, minute}`), optional interval reminders inside a daily time window (rolling 8-day batch, rebuilt every time the app opens/resumes), `allowWhileIdle`, boot-restore receiver, `POST_NOTIFICATIONS` runtime permission, Android 12+ exact-alarm setting shortcut. Tapping a notification opens the app.
+* Browser / PWA preview: Web Notifications while the page is open (the UI says so).
+* Manufacturers with aggressive battery savers (Xiaomi, Huawei, Oppo…) may need "unrestricted battery" for the app.
 
-## التحديثات السابقة في 1.2.0
+## Storage / permissions
 
-- **أسماء الله الحسنى:** 99 اسمًا فقط من القائمة المشهورة المتداولة، ببطاقات طولية مستوحاة من الصورة المرجعية. تتنوع تلقائيًا بين 4 تنسيقات و5 مجموعات ألوان، ويمكن اختيار تنسيق أو لون موحّد. الضغط على البطاقة يفتح صفحة معنى الاسم والآية وموضعها. تظهر الآية مع موضعها، ويُوضَّح هل ورد الاسم بلفظه أو أن الآية تدل على معناه.
-- **الأحاديث:** 93 حديثًا، وكل بطاقة تفتح صفحة مستقلة تتضمن نص الحديث والمصدر والدرجة والشرح التحريري المرتبط بمعرّف الحديث.
-- **الآيات:** 189 آية مع صفحة تفاصيل للموضع والتفسير. حُفظ نص التفسير الأصلي كما ورد في بيانات المشروع، وأضيفت توضيحات تعليمية موسعة منفصلة لـ63 آية؛ ولا تُنسب هذه الإضافات إلى كتاب تفسير.
-- **الأذكار:** عشرة تصاميم مختلفة فعلية تتناوب على البطاقات، وتستمد ألوانها من الثيم النشط. الضغط على كامل بطاقة ذكر الصباح أو المساء يحتسب تكرارًا، ويعرض التقدم وينتقل تلقائيًا إلى الذكر التالي غير المكتمل عند بلوغ العدد.
-- **التنمية البشرية:** 44 موضوعًا، ولكل موضوع شرح أعمق وتدريب عملي خاص به. أزيلت الفقرات العامة التي كانت تتكرر بين الموضوعات.
-- حُفظت ثيمات التطبيق الـ35، وبقية أقسام التصميم والصفحات والأيقونات والخلفيات.
-
-## الملفات المهمة
-
-- `index.html`: واجهة التطبيق.
-- `app/src/main/assets/index.html`: نسخة مطابقة للواجهة التي يفتحها Android.
-- `app/src/main/java/com/mizaj/sakina/`: كود Android وربط الإشعارات.
-- `content/religious-library.json`: بيانات الآيات والأحاديث والتوضيحات.
-- `content/hadith-editorial.json`: شروح الأحاديث التحريرية.
-- `content/names-details.json`: بيانات الأسماء الـ99 ومعانيها والآيات المرتبطة بها، مع توضيح هل ورد الاسم بلفظه أم دلت الآية على معناه.
-- `content/human-development.json`: موضوعات التنمية البشرية الـ44.
-- `.github/workflows/build-apk.yml`: سير عمل GitHub Actions لبناء APK.
-
-## مواصفات البناء
-
-- Android Gradle Plugin: 8.7.3
-- Gradle: 8.9
-- Java: 17
-- Compile SDK: 35
-- Minimum SDK: 23
-- Application ID: `com.mizaj.sakina`
-- Version: `1.4.7` — Version Code: `24`
-
-لا يحتوي المستودع على Gradle Wrapper؛ سير عمل GitHub يثبت Gradle 8.9 تلقائيًا ثم ينفذ `assembleDebug` وينشر APK كـ Artifact باسم `Mizaj-Sakina-Android-APK`.
-
-## بناء APK عبر GitHub Actions
-
-1. ارفع محتويات هذا المشروع إلى جذر مستودع GitHub، مع المجلد المخفي `.github`.
-2. نفّذ Commit على فرع `main` أو `master`؛ سيبدأ سير البناء تلقائيًا. ويمكن تشغيله يدويًا من `Actions` ثم `Build Mizaj Sakina Android APK` ثم `Run workflow`.
-3. بعد نجاح المهمة، افتح تفاصيل التشغيل ونزّل Artifact باسم `Mizaj-Sakina-Android-APK`.
-4. فك ضغط ملف Artifact للوصول إلى `app-debug.apk`.
-
-**مهم:** لا ترفع ملف ZIP وحده داخل GitHub؛ يجب فك ضغطه ورفع محتوياته ومجلداته إلى جذر المستودع.
-
-## حدود الاختبار
-
-اجتاز الإصدار فحص صياغة JavaScript، والتحقق من JSON وXML، وفحص سلامة ZIP، والتحقق من تطابق نسختي HTML وتطابق بيانات مكتبة القرآن والحديث مع ملفات المحتوى. لم يُنفّذ بناء Gradle أو اختبار تثبيت على جهاز Android فعلي في بيئة العمل هذه؛ لذلك هذا **مشروع جاهز للبناء** وليس ملف APK مجرّبًا.
-
-
-## آخر تحسينات 1.2.1
-
-- صفحة مستقلة لشرح أحاديث المشاعر وشرح مخصص للأحاديث التي لا تطابق فهرس الشروح.
-- تحسين صفحة الأسماء التسعة والتسعين مع المعنى والآية وموضعها.
-- مراجعة التوثيق وإزالة العبارة المعروضة خطأ على أنها حديث.
-
-
-## التحديثات في 1.4.7
-- إزالة أزرار «تراجع» و«تصفير الجلسة» و«زيادة الذكر» من واجهة المسبحة.
-- إبقاء الرقم وحده في مركز المسبحة دون بطاقة أو مربع أو اسم الذكر داخله.
-- الضغط على جسم المسبحة نفسه لزيادة العدد.
-- إظهار رسالة تحفيزية كبيرة في منتصف الشاشة عند إكمال الهدف، ثم تختفي تلقائيًا بعد نحو 3.2 ثانية.
+`localStorage` inside the Android WebView (persistent app data, no cloud). Permissions: `POST_NOTIFICATIONS`, `VIBRATE`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` — **no INTERNET permission**.
